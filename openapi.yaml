@@ -1,0 +1,133 @@
+openapi: 3.0.0
+info:
+  title: Maersk Reactive Booking Service
+  version: 1.0.0
+  description: Microservice for checking container availability and creating new bookings using Spring WebFlux and MongoDB.
+
+servers:
+  - url: http://localhost:8080/api/bookings
+    description: Local Development Server
+
+paths:
+  /checkAvailable:
+    post:
+      tags:
+        - Availability
+      summary: Check container availability via external service
+      operationId: checkContainerAvailability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContainerAvailabilityRequest'
+            example:
+              containerType: DRY
+              containerSize: 20
+              origin: Southampton
+              destination: Singapore
+              quantity: 5
+      responses:
+        '200':
+          description: Availability check successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailableResponse'
+        '400':
+          description: Invalid request body or data validation failed
+        '500':
+          description: Internal server or external service error
+
+  /:
+    post:
+      tags:
+        - Booking
+      summary: Create a new container booking
+      operationId: createBooking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+            example:
+              containerType: REEFER
+              containerSize: 40
+              origin: Shanghai
+              destination: London
+              quantity: 1
+              timestamp: 2020-10-12T13:53:09Z
+      responses:
+        '201':
+          description: Booking successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingConfirmationResponse'
+        '400':
+          description: Invalid request body or data validation failed
+        '500':
+          description: Internal server error (e.g., MongoDB failure) with generic message
+
+components:
+  schemas:
+    ContainerAvailabilityRequest:
+      type: object
+      required:
+        - containerSize
+        - containerType
+        - origin
+        - destination
+        - quantity
+      properties:
+        containerSize:
+          type: integer
+          description: Size of the container (20 or 40).
+          enum: [20, 40]
+        containerType:
+          type: string
+          description: Type of the container.
+          enum: [DRY, REEFER]
+        origin:
+          type: string
+          description: Origin port/location (5-20 characters).
+          minLength: 5
+          maxLength: 20
+        destination:
+          type: string
+          description: Destination port/location (5-20 characters).
+          minLength: 5
+          maxLength: 20
+        quantity:
+          type: integer
+          description: Number of containers to book (1-100).
+          minimum: 1
+          maximum: 100
+
+    BookingRequest:
+      allOf:
+        - $ref: '#/components/schemas/ContainerAvailabilityRequest'
+        - type: object
+          required:
+            - timestamp
+          properties:
+            timestamp:
+              type: string
+              format: date-time
+              description: Booking timestamp in ISO-8601 UTC format (e.g., 2020-10-12T13:53:09Z).
+
+    AvailableResponse:
+      type: object
+      properties:
+        available:
+          type: boolean
+          description: True if containers are available, false otherwise.
+
+    BookingConfirmationResponse:
+      type: object
+      properties:
+        bookingRef:
+          type: string
+          description: The unique 9-digit booking reference number (e.g., 957000001).
+          pattern: '^957\\d{6}$'

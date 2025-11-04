@@ -1,0 +1,103 @@
+{
+  "info": {
+    "_postman_id": "b1c7a8d5-31f4-41d9-8667-27e1f148f430",
+    "name": "Maersk Reactive Booking Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_collection_id": "18476839-a868-450f-a0e2-e1925b4260a9"
+  },
+  "item": [
+    {
+      "name": "1. Check Availability (Success Case)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"containerType\" : \"DRY\",\n    \"containerSize\" : 20,\n    \"origin\" : \"Southampton\",\n    \"destination\" : \"Singapore\",\n    \"quantity\" : 5\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/bookings/checkAvailable",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "bookings",
+            "checkAvailable"
+          ]
+        },
+        "description": "Tests the first endpoint. This relies on the external service returning an availableSpace > 0. If the mock is running, this will succeed."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Create Booking (Success Case)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"containerType\" : \"REEFER\",\n    \"containerSize\" : 40,\n    \"origin\" : \"Shanghai\",\n    \"destination\" : \"London\",\n    \"quantity\" : 1,\n    \"timestamp\" : \"2024-06-15T10:00:00Z\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/bookings/",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "bookings",
+            ""
+          ]
+        },
+        "description": "Tests the second endpoint. This will create a new booking in MongoDB and return an auto-incremented bookingRef (starting at 957000001)."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Create Booking (Validation Failure - Bad Timestamp)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"containerType\" : \"DRY\",\n    \"containerSize\" : 20,\n    \"origin\" : \"Shanghai\",\n    \"destination\" : \"London\",\n    \"quantity\" : 1,\n    \"timestamp\" : \"2024-06-15T10:00:00+05:00\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/bookings/",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "bookings",
+            ""
+          ]
+        },
+        "description": "Tests validation for the timestamp constraint (must end in Z for UTC)."
+      },
+      "response": []
+    }
+  ]
+}

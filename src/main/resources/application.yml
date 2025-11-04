@@ -1,0 +1,13 @@
+server:
+  port: 8080
+
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/maersk_booking_db
+
+external:
+  service:
+    check-availability-url: https://maersk.com/api/bookings/checkAvailable
+    max-retries: 3
+    retry-delay-ms: 500
